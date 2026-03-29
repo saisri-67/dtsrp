@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeWay | Safety Routes</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf2f8; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; margin-top: 50px; }
+        .header { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .back-link { text-decoration: none; color: #db2777; font-weight: bold; }
+        h2 { color: #db2777; margin: 0; }
+        
+        .search-box { background: #fff5f8; padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #fce7f3; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #fce7f3; border-radius: 10px; box-sizing: border-box; }
+        .gps-row { display: flex; gap: 5px; align-items: center; }
+        .btn-gps { background: #db2777; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+
+        .navigate-btn {
+            display: none;
+            width: 100%;
+            padding: 15px;
+            background: #db2777;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .utility-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .util-btn { background: white; border: 1px solid #db2777; color: #db2777; padding: 15px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .util-btn:hover { background: #000000; }
+        .emergency { grid-column: span 2; background: #b50486; color: white; border: none; }
+
+        .sos-float {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 65px;
+            height: 65px;
+            background-color: #ff4d4d;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(255, 77, 77, 0.5);
+            cursor: pointer;
+            z-index: 2000;
+            transition: transform 0.2s, background-color 0.2s;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sos-float" onclick="triggerEmergency()">SOS</div>
+
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-link">←</a>
+            <h2>Safety Route Finder</h2>
+        </div>
+
+        <div class="search-box">
+            <div class="gps-row">
+                <input type="text" id="fromLoc" placeholder="From (e.g. Kompally)" oninput="saveSessionData()">
+                <button class="btn-gps" onclick="getLocation('fromLoc')">📍</button>
+            </div>
+            <div class="gps-row">
+                <input type="text" id="toLoc" placeholder="To (e.g. Secunderabad Station)" oninput="saveSessionData()">
+                <button class="btn-gps" onclick="getLocation('toLoc')">📍</button>
+            </div>
+            
+            <button id="navBtn" class="navigate-btn" onclick="goToMap()">🗺️ Show Route on Map</button>
+        </div>
+
+        <div class="utility-grid">
+            <button class="util-btn" onclick="handleNearbyBusStops()">🚌 Nearby Bus Stops</button>
+            <button class="util-btn" onclick="handleNightRideAvailability()">🌙 Night Ride Availability</button>
+            <button class="util-btn" onclick="handleReviewsOnWay()">⭐ Route Reviews</button>
+            <button class="util-btn" onclick="handleNearbyPS()">👮 Nearby PS</button>
+            <button class="util-btn emergency" onclick="handleSheTeam()">🚨 SHE Team Contacts</button>
+        </div>
+    </div>
+
+    <script>
+        // Memory logic to keep your text while you navigate
+        window.onload = function() {
+            const savedFrom = sessionStorage.getItem('lastFrom');
+            const savedTo = sessionStorage.getItem('lastTo');
+            if (savedFrom) document.getElementById('fromLoc').value = savedFrom;
+            if (savedTo) document.getElementById('toLoc').value = savedTo;
+            showNav();
+        };
+
+        function saveSessionData() {
+            const fromVal = document.getElementById('fromLoc').value;
+            const toVal = document.getElementById('toLoc').value;
+            sessionStorage.setItem('lastFrom', fromVal);
+            sessionStorage.setItem('lastTo', toVal);
+            showNav();
+        }
+
+        function getLocation(id) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    const coords = pos.coords.latitude.toFixed(4) + "," + pos.coords.longitude.toFixed(4);
+                    document.getElementById(id).value = coords;
+                    saveSessionData(); 
+                });
+            }
+        }
+
+        function showNav() {
+            const fromVal = document.getElementById('fromLoc').value.trim();
+            const toVal = document.getElementById('toLoc').value.trim();
+            document.getElementById('navBtn').style.display = (fromVal && toVal) ? 'block' : 'none';
+        }
+
+        // GOOGLE MAPS ACCESS
+        function goToMap() {
+            const from = document.getElementById('fromLoc').value.trim();
+            const to = document.getElementById('toLoc').value.trim();
+            if (from && to) {
+                const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from)}&destination=${encodeURIComponent(to)}&travelmode=walking`;
+                window.open(url, '_blank');
+            }
+        }
+
+        // INTERNAL APP NAVIGATION
+        function handleNearbyBusStops() {
+            const from = document.getElementById('fromLoc').value;
+            const to = document.getElementById('toLoc').value;
+            if (from && to) window.location.href = `bus-stops.html?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        }
+
+        function handleNightRideAvailability() {
+            const from = document.getElementById('fromLoc').value;
+            const to = document.getElementById('toLoc').value;
+            if (from && to) window.location.href = `night-ride.html?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        }
+
+        function handleReviewsOnWay() {
+            const from = document.getElementById('fromLoc').value;
+            const to = document.getElementById('toLoc').value;
+            if (from && to) window.location.href = `route-reviews.html?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        }
+
+        function handleNearbyPS() {
+            const from = document.getElementById('fromLoc').value;
+            const to = document.getElementById('toLoc').value;
+            if (from && to) window.location.href = `nearby-ps.html?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        }
+
+        function triggerEmergency() {
+            const confirmSOS = confirm("EMERGENCY: Do you want to call the SHE Team?");
+            if (confirmSOS) window.location.href = "tel:100";
+        }
+
+        function handleSheTeam() { window.location.href = "she-team.html"; }
+    </script>
+</body>
+</html>

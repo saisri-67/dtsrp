@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Washroom Details</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fff1f2; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 25px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #fff1f2; padding-bottom: 10px; }
+        .back-btn { text-decoration: none; color: #f5576c; font-size: 1.5rem; font-weight: bold; }
+        
+        /* Status Grid Styling */
+        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .status-card { background: #fdf2f8; padding: 12px; border-radius: 12px; border: 1px solid #fbcfe8; }
+        .status-card small { color: #be185d; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .status-card p { margin: 5px 0 0; color: #333; font-weight: 600; font-size: 0.9rem; }
+
+        .feature-list { margin-bottom: 20px; }
+        .feature-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .check { font-weight: bold; }
+        .yes { color: #16a34a; }
+        .no { color: #ef4444; }
+        
+        /* User Safety Reviews Section */
+        .review-section { background: #f8fafc; padding: 15px; border-radius: 12px; margin-top: 20px; }
+        .review-section h4 { margin: 0 0 10px 0; font-size: 0.9rem; color: #475569; }
+        .review-box { font-size: 0.8rem; color: #64748b; font-style: italic; border-left: 3px solid #f5576c; padding-left: 10px; }
+
+        /* Opinion Box Styling */
+        .opinion-section { background: #fdf2f8; padding: 15px; border-radius: 12px; margin-top: 20px; border: 1px dashed #fbcfe8; }
+        .opinion-section h4 { margin: 0 0 10px 0; font-size: 0.9rem; color: #be185d; }
+        .opinion-input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #fbcfe8; font-size: 0.85rem; resize: none; box-sizing: border-box; }
+        .submit-btn { width: 100%; background: #f5576c; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .submit-btn:hover { background: #e11d48; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="toilet-search.html" class="back-btn">←</a>
+            <h2 id="toiletName" style="color: #9f1239; font-size: 1.2rem;">Washroom Details</h2>
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card"><small>Last Cleaned</small><p id="lastCleaned">--</p></div>
+            <div class="status-card"><small>Next Schedule</small><p id="nextSchedule">--</p></div>
+            <div class="status-card"><small>Staff On-Duty</small><p id="staffName">--</p></div>
+            <div class="status-card"><small>Hygiene Score</small><p id="hygieneScore">--</p></div>
+        </div>
+
+        <div class="feature-list" id="featureList"></div>
+
+        <div class="review-section">
+            <h4>User Safety Reviews</h4>
+            <div class="review-box" id="userReview">"Loading reviews..."</div>
+        </div>
+
+        <div class="opinion-section">
+            <h4>Add Your Opinion</h4>
+            <textarea id="opinionText" class="opinion-input" rows="2" placeholder="Was it clean? Did you feel safe?"></textarea>
+            <button class="submit-btn" onclick="submitOpinion()">Submit Opinion</button>
+        </div>
+    </div>
+
+    <script>
+// 1. Lists of possible details to choose from
+const staffNames = ["Saritha G.", "Laxmi Devi", "Kavitha R.", "Anitha K.", "Rupa D.", "Priya S.", "Vijayalakshmi", "Sunitha M."];
+const hygieneScores = ["⭐⭐⭐⭐⭐", "⭐⭐⭐⭐", "⭐⭐⭐", "⭐⭐⭐⭐⭐"];
+const reviews = [
+    "Very well lit and a security guard is present outside. The sanitary vending machine was working.",
+    "Extremely clean and modern. Attendant is very helpful for elderly passengers.",
+    "Safe and well-maintained facility. Staff is helpful and surroundings are brightly lit.",
+    "Good hygiene standards. Proper disposal bins are available in every stall.",
+    "Very dignified space with separate sections for pregnant women and elderly."
+];
+
+// 2. Your fixed database for specific toilets (remains as your baseline)
+const washroomData = {
+    "Cine Planet Mall Restroom": {
+        last: "12 mins ago", next: "09:30 PM", staff: "Laxmi Devi", score: "⭐⭐⭐⭐⭐",
+        features: { handicapped: "YES", period: "YES", girls: "YES", pregnancy: "YES", elderly: "YES", cctv: "YES" },
+        review: reviews[0]
+    },
+    "Sulabh Complex - X Roads": {
+        last: "45 mins ago", next: "10:00 PM", staff: "Ramesh P.", score: "⭐⭐⭐",
+        features: { handicapped: "YES", period: "NO", girls: "YES", pregnancy: "NO", elderly: "YES", cctv: "NO" },
+        review: reviews[2]
+    }
+};
+
+// 3. Logic to get different details for EVERY toilet
+const params = new URLSearchParams(window.location.search);
+const name = decodeURIComponent(params.get('name')) || "Public Toilet";
+
+let data;
+
+if (washroomData[name]) {
+    data = washroomData[name];
+} else {
+    // This "seed" logic creates a unique number for every unique toilet name
+    // This makes sure the cleaner for "Kukatpally Metro" is different from "Kukatpally Mall"
+    let seed = 0;
+    for (let i = 0; i < name.length; i++) {
+        seed += name.charCodeAt(i);
+    }
+
+    data = {
+        last: (seed % 40 + 5) + " mins ago",
+        next: "10:30 PM",
+        staff: staffNames[seed % staffNames.length], // Picks a unique cleaner from the list
+        score: hygieneScores[seed % hygieneScores.length],
+        features: { 
+            handicapped: seed % 2 === 0 ? "YES" : "YES", // Most are yes for dignity
+            period: seed % 3 === 0 ? "NO" : "YES", 
+            girls: "YES", 
+            pregnancy: seed % 2 === 0 ? "YES" : "NO", 
+            elderly: "YES", 
+            cctv: seed % 2 === 0 ? "YES" : "NO" 
+        },
+        review: reviews[seed % reviews.length]
+    };
+}
+
+// 4. Render the details (Exact same pattern as your code)
+document.getElementById('toiletName').innerText = name;
+document.getElementById('lastCleaned').innerText = data.last;
+document.getElementById('nextSchedule').innerText = data.next;
+document.getElementById('staffName').innerText = data.staff;
+document.getElementById('hygieneScore').innerText = data.score;
+document.getElementById('userReview').innerText = `"${data.review}"`;
+
+const features = [
+    { label: "♿ Physically Handicapped Access", key: "handicapped" },
+    { label: "🩸 Period Friendly (Sanitary Kits)", key: "period" },
+    { label: "🚺 Girls/Women Only Section", key: "girls" },
+    { label: "🤰 Pregnancy Friendly Support", key: "pregnancy" },
+    { label: "👵 Elderly Support Rails", key: "elderly" },
+    { label: "📹 CCTV Monitoring Accessible", key: "cctv" }
+];
+
+const featureContainer = document.getElementById('featureList');
+features.forEach(f => {
+    const status = data.features[f.key];
+    featureContainer.innerHTML += `
+        <div class="feature-item">
+            <span>${f.label}</span> 
+            <span class="check ${status === 'YES' ? 'yes' : 'no'}">✔ ${status}</span>
+        </div>`;
+});
+
+function submitOpinion() {
+    const text = document.getElementById('opinionText').value.trim();
+    if (text === "") {
+        alert("Please type your opinion before submitting.");
+        return;
+    }
+    alert("Thank you! Your opinion has been submitted for community review.");
+    document.getElementById('opinionText').value = "";
+}
+    </script>
+</body>
+</html>

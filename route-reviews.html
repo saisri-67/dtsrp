@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeWay | Community Reviews</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf2f8; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 90vh; position: relative; }
+        .header { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .back-link { text-decoration: none; color: #db2777; font-weight: bold; font-size: 1.4rem; }
+        h2 { color: #db2777; margin: 0; font-size: 1.1rem; }
+        
+        #safety-shield { display: none; background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: bold; margin-bottom: 15px; border: 1px solid #bbf7d0; text-align: center; }
+
+        .reviews-list { flex-grow: 1; overflow-y: auto; margin-bottom: 20px; padding-right: 10px; }
+        .review-card { background: #fff5f8; padding: 15px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #fce7f3; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .user-name { font-size: 0.9rem; color: #db2777; font-weight: bold; }
+        .star-rating { color: #fbbf24; font-size: 0.9rem; }
+        .review-text { font-size: 0.85rem; color: #444; line-height: 1.4; font-style: italic; }
+
+        .opinion-box { background: #fff; border-top: 2px solid #fce7f3; padding-top: 15px; }
+        textarea { width: 100%; height: 70px; padding: 12px; border-radius: 10px; border: 1px solid #fce7f3; background: #fafafa; box-sizing: border-box; resize: none; }
+        .submit-btn { width: 100%; background: #db2777; color: white; border: none; padding: 12px; border-radius: 10px; margin-top: 10px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="safety-routes.html" class="back-link">←</a>
+            <h2>Safety for <span id="loc-display">Location</span></h2>
+        </div>
+
+        <div id="safety-shield">🛡️ Verified Safe Route (4.5+ Stars)</div>
+
+        <div id="reviews-container" class="reviews-list"></div>
+
+        <div class="opinion-box">
+            <textarea id="user-opinion" placeholder="Share your experience to help other girls..."></textarea>
+            <button class="submit-btn" onclick="addReview()">Post My Review</button>
+        </div>
+    </div>
+
+    <script>
+        // Large pool of names and opinions to ensure variety
+        const allNames = ["Saanvi", "Ananya", "Navya", "Sneha", "Kavya", "Ishani", "Priya", "Riya", "Deepika", "Sruthi", "Meghana", "Harini", "Tanya", "Nisha", "Aditi", "Meera", "Zara", "Ishita"];
+        
+        const allOpinions = [
+            "The main road is very well-lit. I feel safe walking here even late at night.",
+            "Avoid the small service roads; they can be a bit dark after 10 PM.",
+            "Police patrolling is very regular here. Highly recommended for solo travel.",
+            "Lots of active shops and food stalls make it feel busy and safe.",
+            "Very crowded area. Safe because of people, but stay alert about your belongings.",
+            "The metro connectivity makes this route very safe for girls.",
+            "Lady police officers are always stationed at the major exit points.",
+            "Stick to the main roads; the back alleys are a bit confusing and lonely.",
+            "This area is alive 24/7. Never felt unsafe here even at midnight.",
+            "Excellent lighting and CCTV coverage throughout this corridor.",
+            "Safe for late-night office shifts. Security guards are everywhere.",
+            "The stretch is fast and well-lit. Very safe for cab rides.",
+            "Plenty of street food stalls keep the area active until late at night.",
+            "Safe environment, many families live around this path.",
+            "I saw CCTV cameras installed at every major junction here.",
+            "Good lighting on the main road, felt very comfortable."
+        ];
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const location = params.get('from') || "Selected Route";
+            document.getElementById('loc-display').innerText = location;
+            generateUniqueReviews();
+        };
+
+        function generateUniqueReviews() {
+            const container = document.getElementById('reviews-container');
+            
+            // Shuffle names and opinions using a random seed based on the location name
+            // This ensures that "Kompally" always gives the same set, but "Suchitra" gives a different one
+            let shuffledNames = [...allNames].sort(() => 0.5 - Math.random());
+            let shuffledOpinions = [...allOpinions].sort(() => 0.5 - Math.random());
+
+            let reviews = [];
+            for (let i = 0; i < 4; i++) {
+                reviews.push({
+                    user: shuffledNames[i],
+                    stars: Math.floor(Math.random() * 2) + 4, // 4 or 5 stars
+                    text: shuffledOpinions[i]
+                });
+            }
+
+            // Shield logic
+            const avgRating = reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length;
+            document.getElementById('safety-shield').style.display = (avgRating >= 4.5) ? 'block' : 'none';
+
+            container.innerHTML = reviews.map(r => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <span class="user-name">👩 ${r.user}</span>
+                        <span class="star-rating">${"⭐".repeat(r.stars)}</span>
+                    </div>
+                    <div class="review-text">"${r.text}"</div>
+                </div>
+            `).join('');
+        }
+
+        function addReview() {
+            const text = document.getElementById('user-opinion').value;
+            const container = document.getElementById('reviews-container');
+            if (text.trim() === "") return alert("Please type your experience first!");
+
+            const newReviewHTML = `
+                <div class="review-card" style="border-left: 4px solid #db2777; background: #fff;">
+                    <div class="review-header">
+                        <span class="user-name">👩 You</span>
+                        <span class="star-rating">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="review-text">"${text}"</div>
+                    <div style="font-size: 0.7rem; color: #999; margin-top: 5px;">Posted Just Now</div>
+                </div>
+            `;
+            container.innerHTML = newReviewHTML + container.innerHTML;
+            document.getElementById('user-opinion').value = "";
+            alert("Your review has been added!");
+            container.scrollTop = 0;
+        }
+    </script>
+</body>
+</html>

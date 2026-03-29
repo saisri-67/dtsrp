@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHE Team Contacts</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fff1f2; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .header-nav { width: 100%; max-width: 500px; margin-bottom: 10px; }
+        .back-btn { text-decoration: none; color: #be123c; font-weight: bold; font-size: 0.9rem; }
+        
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h2 { color: #be123c; border-bottom: 2px solid #ffe4e6; padding-bottom: 10px; margin-top: 0; }
+        
+        .quick-msg-box { background: #fff1f2; border: 2px dashed #be123c; padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+        .quick-msg-box h4 { margin: 0 0 10px 0; color: #9f1239; font-size: 0.9rem; }
+        .msg-input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #fecdd3; margin-bottom: 10px; box-sizing: border-box; }
+        .send-btn { width: 100%; background: #be123c; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        .contact-card { background: #fff; border: 1px solid #ffe4e6; margin: 15px 0; padding: 20px; border-radius: 15px; border-left: 5px solid #be123c; }
+        .team-name { font-weight: bold; color: #333; font-size: 1.1rem; display: block; }
+        .area { color: #666; font-size: 0.85rem; margin-bottom: 15px; display: block; }
+        
+        .action-row { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
+        .report-btn { background: #fecdd3; color: #9f1239; }
+        .call-btn { background: #be123c; color: white; }
+        .btn:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="header-nav">
+        <a href="safety-routes.html" class="back-btn">← Back to Search</a>
+    </div>
+
+    <div class="container">
+        <h2>🚨 SHE Team Contacts</h2>
+
+        <div class="quick-msg-box">
+            <h4>⚡ Quick Message to <span id="nearestTeam">Nearest Team</span></h4>
+            <input type="text" id="userMessage" class="msg-input" placeholder="Type emergency message here...">
+            <button class="send-btn" onclick="sendQuickMessage()">🚀 Send to Nearest Team</button>
+        </div>
+
+        <div class="contact-card">
+            <span class="team-name">SHE Team - North Zone</span>
+            <span class="area">Covers: Kompally, Medchal, Bowenpally</span>
+            <div class="action-row">
+                <button class="btn report-btn" onclick="reportProblem('North Zone')">📝 Report Problem</button>
+                <button class="btn call-btn" onclick="callSheTeam('9490616555')">📞 Call Now</button>
+            </div>
+        </div>
+
+        <div class="contact-card">
+            <span class="team-name">SHE Team - Central Zone</span>
+            <span class="area">Covers: Secunderabad, Patny, Marredpally</span>
+            <div class="action-row">
+                <button class="btn report-btn" onclick="reportProblem('Central Zone')">📝 Report Problem</button>
+                <button class="btn call-btn" onclick="callSheTeam('9494731100')">📞 Call Now</button>
+            </div>
+        </div>
+
+        <div class="contact-card">
+            <span class="team-name">SHE Team - West Zone</span>
+            <span class="area">Covers: Gachibowli, Madhapur, Hi-tech City</span>
+            <div class="action-row">
+                <button class="btn report-btn" onclick="reportProblem('West Zone')">📝 Report Problem</button>
+                <button class="btn call-btn" onclick="callSheTeam('9490616552')">📞 Call Now</button>
+            </div>
+        </div>
+
+        <div class="contact-card">
+            <span class="team-name">SHE Team - East Zone</span>
+            <span class="area">Covers: Uppal, L.B. Nagar, Tarnaka</span>
+            <div class="action-row">
+                <button class="btn report-btn" onclick="reportProblem('East Zone')">📝 Report Problem</button>
+                <button class="btn call-btn" onclick="callSheTeam('9490616553')">📞 Call Now</button>
+            </div>
+        </div>
+
+        <div class="contact-card">
+            <span class="team-name">SHE Team - South Zone</span>
+            <span class="area">Covers: Charminar, Falaknuma, Chandrayangutta</span>
+            <div class="action-row">
+                <button class="btn report-btn" onclick="reportProblem('South Zone')">📝 Report Problem</button>
+                <button class="btn call-btn" onclick="callSheTeam('9490616554')">📞 Call Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const teamMap = {
+            "north": "SHE Team - North Zone",
+            "central": "SHE Team - Central Zone",
+            "west": "SHE Team - West Zone",
+            "east": "SHE Team - East Zone",
+            "south": "SHE Team - South Zone"
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const fromCoord = params.get('from');
+        
+        // Simple logic to set nearest team based on search
+        if (fromCoord === "17.5270, 78.4862") {
+            document.getElementById('nearestTeam').innerText = teamMap.north;
+        } else if (fromCoord === "17.4399, 78.4983") {
+            document.getElementById('nearestTeam').innerText = teamMap.central;
+        }
+
+        function callSheTeam(number) {
+            if(confirm("Call SHE Team immediately?")) {
+                window.location.href = `tel:${number}`;
+            }
+        }
+
+        function reportProblem(zone) {
+            const problem = prompt(`Report issue to ${zone}:`);
+            if (problem) alert("Report submitted with your GPS location.");
+        }
+
+        function sendQuickMessage() {
+            const msg = document.getElementById('userMessage').value;
+            if(!msg) { alert("Message cannot be empty."); return; }
+            alert(`Message: "${msg}" sent to nearest SHE Team.`);
+            document.getElementById('userMessage').value = "";
+        }
+    </script>
+</body>
+</html>

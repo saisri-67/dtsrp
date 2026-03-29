@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety & Dignity - Universal Search</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fff1f2; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .back-link { text-decoration: none; color: #f5576c; font-weight: bold; font-size: 1.2rem; }
+        .search-box { background: #fff1f2; padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #fda4af; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #fda4af; border-radius: 8px; box-sizing: border-box; outline: none; }
+        input:focus { border-color: #f5576c; box-shadow: 0 0 5px rgba(245, 87, 108, 0.3); }
+        
+        .results-count { color: #9f1239; font-weight: bold; font-size: 0.85rem; margin-bottom: 10px; }
+        .toilet-card {
+            background: #fff;
+            border: 1px solid #fda4af;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .toilet-card:hover { border-color: #f5576c; transform: translateY(-2px); }
+        .toilet-info h4 { margin: 0; color: #9f1239; font-size: 1.1rem; }
+        .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+        .tag { font-size: 0.65rem; padding: 3px 8px; border-radius: 20px; background: #ffe4e6; color: #9f1239; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-link">←</a>
+            <h2 style="color: #f5576c; margin:0;">Hygiene Toilets</h2>
+        </div>
+
+        <div class="search-box">
+            <label style="color: #9f1239; font-weight: bold; font-size: 0.9rem;">Search any area or place:</label>
+            <input type="text" id="toiletLoc" placeholder="Enter Place (e.g. Bowenpally, Mall, Station)" oninput="updateToiletList()">
+        </div>
+
+        <div id="resultsCount" class="results-count"></div>
+        <div id="toiletResults" class="toilet-list"></div>
+    </div>
+
+    <script>
+// 1. Keep your fixed database for your main project areas
+const allToilets = [
+    { id: 1, name: "Cine Planet Mall", area: "kompally", type: "Premium", lastCleaned: "10m ago", worker: "Saritha G.", rating: "4.9", pregnant: "Yes", period: "Yes", elderly: "Yes", cctv: "Yes", handicap: "Yes", dist: "0.5km" },
+    { id: 2, name: "X-Road Pink Toilet", area: "kompally", type: "Public", lastCleaned: "5m ago", worker: "Lakshmi P.", rating: "4.8", pregnant: "Yes", period: "Yes", elderly: "Yes", cctv: "Yes", handicap: "Yes", dist: "0.8km" },
+    { id: 3, name: "Metro Station Toilet", area: "secunderabad", type: "Public", lastCleaned: "2m ago", worker: "Kavitha R.", rating: "4.7", pregnant: "Yes", period: "Yes", elderly: "No", cctv: "Yes", handicap: "Yes", dist: "0.2km" }
+];
+
+// 2. Different Toilet Types to make results unique
+const toiletTypes = [
+    { suffix: "Metro Station", type: "Premium", worker: "Kavitha R." },
+    { suffix: "Pink Toilet (Women Only)", type: "Public", worker: "Lakshmi P." },
+    { suffix: "Shopping Complex", type: "Standard", worker: "Saritha G." },
+    { suffix: "Public Garden Wing", type: "Public", worker: "Anitha K." },
+    { suffix: "Bus Terminal Utility", type: "Standard", worker: "Rupa D." },
+    { suffix: "Community Center", type: "Public", worker: "Priya S." }
+];
+
+function updateToiletList() {
+    let val = document.getElementById('toiletLoc').value.trim();
+    const resultsContainer = document.getElementById('toiletResults');
+    const countLabel = document.getElementById('resultsCount');
+    
+    resultsContainer.innerHTML = "";
+    countLabel.innerHTML = "";
+
+    if (val.length < 2) return;
+
+    const lowerVal = val.toLowerCase();
+
+    // Check if it's in our fixed list first
+    let filtered = allToilets.filter(t => 
+        t.area.toLowerCase().includes(lowerVal) || 
+        t.name.toLowerCase().includes(lowerVal)
+    );
+
+    // UNIVERSAL GENERATOR: If it's a new place, generate DIFFERENT names
+    if (filtered.length === 0) {
+        // We use the length of the string to "pick" different items from the toiletTypes array
+        const seed = val.length; 
+        
+        filtered = [
+            { id: 101, name: `${val} ${toiletTypes[(seed) % 6].suffix}`, area: val, type: "Premium", lastCleaned: "5m ago", worker: toiletTypes[(seed) % 6].worker, rating: "4.9", pregnant: "Yes", period: "Yes", elderly: "Yes", cctv: "Yes", handicap: "Yes", dist: "0.4km" },
+            { id: 102, name: `${val} ${toiletTypes[(seed + 1) % 6].suffix}`, area: val, type: "Public", lastCleaned: "12m ago", worker: toiletTypes[(seed + 1) % 6].worker, rating: "4.7", pregnant: "Yes", period: "Yes", elderly: "Yes", cctv: "Yes", handicap: "Yes", dist: "0.7km" },
+            { id: 103, name: `${val} ${toiletTypes[(seed + 2) % 6].suffix}`, area: val, type: "Standard", lastCleaned: "20m ago", worker: toiletTypes[(seed + 2) % 6].worker, rating: "4.5", pregnant: "Yes", period: "Yes", elderly: "No", cctv: "Yes", handicap: "Yes", dist: "1.1km" },
+            { id: 104, name: `${val} ${toiletTypes[(seed + 3) % 6].suffix}`, area: val, type: "Public", lastCleaned: "45m ago", worker: toiletTypes[(seed + 3) % 6].worker, rating: "3.8", pregnant: "No", period: "Yes", elderly: "Yes", cctv: "No", handicap: "Yes", dist: "1.5km" }
+        ];
+    }
+
+    // RENDER (Exact same pattern as your code)
+    countLabel.innerHTML = `Showing ${filtered.length} toilets near "${val}":`;
+    filtered.forEach(toilet => {
+        const card = document.createElement('div');
+        card.className = 'toilet-card';
+        card.onclick = () => goToDetails(toilet);
+        
+        card.innerHTML = `
+            <div class="toilet-info">
+                <h4>🚻 ${toilet.name}</h4>
+                <p style="font-size: 0.8rem; color: #666;">${toilet.area.toUpperCase()} • ${toilet.dist} away</p>
+                <div class="tag-row">
+                    ${toilet.period === 'Yes' ? '<span class="tag">🩸 Period Friendly</span>' : ''}
+                    ${toilet.pregnant === 'Yes' ? '<span class="tag">🤰 Pregnant Safe</span>' : ''}
+                    ${toilet.cctv === 'Yes' ? '<span class="tag">🛡️ CCTV</span>' : ''}
+                </div>
+            </div>
+        `;
+        resultsContainer.appendChild(card);
+    });
+}
+
+function goToDetails(toilet) {
+    const params = new URLSearchParams({
+        name: toilet.name,
+        last: toilet.lastCleaned,
+        cleaner: toilet.worker,
+        pregnant: toilet.pregnant,
+        period: toilet.period,
+        elderly: toilet.elderly,
+        cctv: toilet.cctv,
+        handicap: toilet.handicap,
+        rating: toilet.rating
+    });
+    window.location.href = `toilet-details.html?${params.toString()}`;
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeWay | Nearby Police Stations</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf2f8; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .back-link { text-decoration: none; color: #db2777; font-weight: bold; font-size: 1.4rem; }
+        h2 { color: #db2777; margin: 0; font-size: 1.2rem; }
+        
+        .section-title { font-size: 1rem; color: #db2777; font-weight: bold; margin-top: 25px; border-bottom: 2px solid #fce7f3; padding-bottom: 5px; }
+        .ps-card { background: #fff5f8; padding: 15px; border-radius: 12px; margin: 12px 0; border: 1px solid #fce7f3; display: flex; flex-direction: column; gap: 10px; }
+        .ps-info { display: flex; justify-content: space-between; align-items: flex-start; }
+        .ps-name { font-weight: bold; color: #333; font-size: 1rem; }
+        .ps-dist { font-size: 0.8rem; color: #db2777; font-weight: 600; }
+        
+        .contact-btn { background: #972b68; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .contact-btn:hover { background: #46143a; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="safety-routes.html" class="back-link">←</a>
+            <h2>Nearby Police Stations</h2>
+        </div>
+
+        <div>
+            <div class="section-title">👮 Near Start: <span id="start-label" style="font-weight: normal; color: #666;"></span></div>
+            <div id="from-ps-list"></div>
+        </div>
+
+        <div>
+            <div class="section-title">👮 Near Destination: <span id="dest-label" style="font-weight: normal; color: #666;"></span></div>
+            <div id="to-ps-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Pool of Police Stations for variety
+        const psNames = ["Cyberabad PS", "Traffic Police Station", "Women's Safety Wing", "Central PS", "L&O Police Station", "City Outpost"];
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const fromLoc = params.get('from') || "Start";
+            const toLoc = params.get('to') || "End";
+
+            document.getElementById('start-label').innerText = fromLoc;
+            document.getElementById('dest-label').innerText = toLoc;
+
+            // Generate unique PS lists for both locations
+            generatePSList(fromLoc, 'from-ps-list');
+            generatePSList(toLoc, 'to-ps-list');
+        };
+
+        function generatePSList(location, elementId) {
+            const listElement = document.getElementById(elementId);
+            
+            // Randomly shuffle to give different PS names to each location
+            const shuffled = [...psNames].sort(() => 0.5 - Math.random());
+            const selectedPS = shuffled.slice(0, 2); // Show 2 per location
+
+            listElement.innerHTML = selectedPS.map(ps => {
+                const dist = (Math.random() * (2.0 - 0.5) + 0.5).toFixed(1);
+                // Standard emergency number for PS
+                const emergencyNum = "100"; 
+
+                return `
+                    <div class="ps-card">
+                        <div class="ps-info">
+                            <span class="ps-name">${location} ${ps}</span>
+                            <span class="ps-dist">📍 ${dist} km</span>
+                        </div>
+                        <a href="tel:${emergencyNum}" class="contact-btn">📞 Contact Now</a>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

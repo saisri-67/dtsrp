@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeWay | Nearby Bus Stops</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf2f8; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .back-link { text-decoration: none; color: #db2777; font-weight: bold; font-size: 1.5rem; }
+        h2 { color: #db2777; margin: 0; font-size: 1.4rem; }
+        
+        .section-title { font-size: 1rem; color: #db2777; font-weight: bold; margin-top: 25px; border-bottom: 2px solid #fce7f3; padding-bottom: 5px; }
+        .location-tag { color: #666; font-size: 0.9rem; font-weight: normal; }
+
+        .stop-card { background: #fff5f8; padding: 15px; border-radius: 12px; margin: 12px 0; border: 1px solid #fce7f3; display: flex; justify-content: space-between; align-items: center; }
+        .stop-info { display: flex; flex-direction: column; gap: 4px; }
+        .stop-name { font-weight: bold; color: #333; }
+        .arrival-time { font-size: 0.85rem; color: #db2777; font-weight: 600; }
+        .dist-text { font-size: 0.8rem; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="safety-routes.html" class="back-link">←</a>
+            <h2>Nearby Bus Stops</h2>
+        </div>
+
+        <div>
+            <div class="section-title">🚶 Near Start: <span id="start-label" class="location-tag"></span></div>
+            <div id="from-list"></div>
+        </div>
+
+        <div>
+            <div class="section-title">📍 Near Destination: <span id="dest-label" class="location-tag"></span></div>
+            <div id="to-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // A large pool of random stop names
+        const randomStopNames = [
+            "Main Road Junction", "Metro Station Gate 2", "Police Outpost Stop", 
+            "Central Mall Stop", "Public Library Gate", "Clock Tower Square", 
+            "Government Hospital Stop", "City Park North", "High Street Corner", 
+            "Railway Bridge End", "Old Market Gate", "Tech Park Entrance"
+        ];
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const fromLoc = params.get('from') || "Starting Point";
+            const toLoc = params.get('to') || "Destination";
+
+            document.getElementById('start-label').innerText = fromLoc;
+            document.getElementById('dest-label').innerText = toLoc;
+
+            // Generate 3 random stops for the Start
+            displayRandomStops('from-list');
+            
+            // Generate 3 different random stops for the Destination
+            displayRandomStops('to-list');
+        };
+
+        function displayRandomStops(elementId) {
+            const listElement = document.getElementById(elementId);
+            
+            // Shuffle and pick 3 random stops
+            const shuffled = [...randomStopNames].sort(() => 0.5 - Math.random());
+            const selectedStops = shuffled.slice(0, 3);
+
+            listElement.innerHTML = selectedStops.map(stop => {
+                // Random distance between 0.2km and 1.5km
+                const dist = (Math.random() * (1.5 - 0.2) + 0.2).toFixed(1);
+                // Calculate walk time (1km = 12 mins)
+                const walkTime = Math.round(dist * 12);
+
+                return `
+                    <div class="stop-card">
+                        <div class="stop-info">
+                            <span class="stop-name">${stop}</span>
+                            <span class="dist-text">${dist} km away</span>
+                            <span class="arrival-time">🕒 ${walkTime} mins walk to arrive</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

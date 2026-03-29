@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Route Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100%; }
+        .back-btn {
+            position: fixed;
+            top: 20px; left: 20px;
+            z-index: 1000;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <a href="safety-routes.html" class="back-btn">← Back to Search</a>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+        // 1. Grab data from the URL
+        const params = new URLSearchParams(window.location.search);
+        const fromParam = params.get('from');
+        const toParam = params.get('to');
+
+        // 2. Security Check: If no coordinates, go back
+        if (!fromParam || !toParam) {
+            alert("Location data missing. Please use the GPS buttons on the search page first!");
+            window.location.href = 'safety-routes.html';
+        } else {
+            // Convert "lat, long" string into numbers
+            const fromCoords = fromParam.split(',').map(Number);
+            const toCoords = toParam.split(',').map(Number);
+
+            // 3. Initialize the Map
+            const map = L.map('map').setView(fromCoords, 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            // 4. Draw REAL street routes
+            L.Routing.control({
+                waypoints: [
+                    L.latLng(fromCoords[0], fromCoords[1]),
+                    L.latLng(toCoords[0], toCoords[1])
+                ],
+                lineOptions: {
+                    styles: [{ color: '#667eea', weight: 6 }]
+                },
+                routeWhileDragging: false,
+                addWaypoints: false,
+                draggableWaypoints: false,
+                show: true // This shows the turn-by-turn directions
+            }).addTo(map);
+        }
+    </script>
+</body>
+</html>

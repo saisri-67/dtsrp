@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeWay | Night Ride Availability</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf2f8; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .back-link { text-decoration: none; color: #db2777; font-weight: bold; font-size: 1.2rem; }
+        h2 { color: #db2777; margin: 0; font-size: 1.3rem; }
+        
+        .route-info { background: #fff5f8; padding: 10px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #fce7f3; font-size: 0.85rem; color: #555; text-align: center;}
+        
+        .ride-card { background: white; border: 1px solid #fce7f3; padding: 15px; border-radius: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; }
+        
+        /* GPS Status Badge */
+        .gps-status { position: absolute; top: 0; left: 0; font-size: 0.65rem; padding: 4px 8px; border-radius: 0 0 10px 0; font-weight: bold; text-transform: uppercase; }
+        .gps-on { background: #dcfce7; color: #166534; }
+        .gps-off { background: #f3f4f6; color: #6b7280; }
+
+        .ride-type { display: flex; align-items: center; gap: 12px; margin-top: 5px; }
+        .ride-icon { font-size: 1.8rem; }
+        .ride-details { display: flex; flex-direction: column; }
+        .ride-name { font-weight: bold; color: #333; }
+        .eta { font-size: 0.75rem; color: #db2777; font-weight: 600; }
+        
+        .price-info { text-align: right; }
+        .price-tag { font-size: 1.2rem; font-weight: bold; color: #16a34a; }
+        .book-btn { background: #db2777; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.75rem; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="safety-routes.html" class="back-link">←</a>
+            <h2>Night Ride Options</h2>
+        </div>
+
+        <div class="route-info">
+            🌙 Tracking rides for: <br>
+            <b id="start-txt">...</b> ➔ <b id="dest-txt">...</b>
+        </div>
+
+        <div id="ride-list"></div>
+    </div>
+
+    <script>
+        const rideTypes = [
+            { name: "SafeAuto", icon: "🛺", time: "3 mins" },
+            { name: "PinkMini", icon: "🚗", time: "7 mins" },
+            { name: "QuickBike", icon: "🏍️", time: "2 mins" },
+            { name: "SafetyCab", icon: "🚕", time: "9 mins" }
+        ];
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            document.getElementById('start-txt').innerText = params.get('from') || "Start";
+            document.getElementById('dest-txt').innerText = params.get('to') || "End";
+            generateRides();
+        };
+
+        function generateRides() {
+            const listElement = document.getElementById('ride-list');
+            
+            listElement.innerHTML = rideTypes.map(ride => {
+                // Random price between ₹35 and ₹99
+                const price = Math.floor(Math.random() * (100 - 35 + 1)) + 35;
+                
+                // Randomly decide if GPS is ON or OFF
+                const isGpsOn = Math.random() > 0.3; 
+                const gpsClass = isGpsOn ? "gps-on" : "gps-off";
+                const gpsText = isGpsOn ? "📡 GPS Active" : "📵 No GPS";
+
+                return `
+                    <div class="ride-card">
+                        <div class="gps-status ${gpsClass}">${gpsText}</div>
+                        <div class="ride-type">
+                            <span class="ride-icon">${ride.icon}</span>
+                            <div class="ride-details">
+                                <span class="ride-name">${ride.name}</span>
+                                <span class="eta">Estimated arrival: ${ride.time}</span>
+                            </div>
+                        </div>
+                        <div class="price-info">
+                            <div class="price-tag">₹${price}</div>
+                            <button class="book-btn" onclick="alert('Searching for driver...')">Book now</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
